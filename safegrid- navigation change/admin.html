@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a73e8">
+    <title>SAFEGRID Admin Panel</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <div id="adminApp">
+        <header class="header">
+            <div class="header-content">
+                <h1>⚙️ SAFEGRID Admin</h1>
+                <a href="index.html" class="btn-back">← Back to Navigation</a>
+            </div>
+        </header>
+
+        <main class="admin-container">
+            <!-- Room Label Editor -->
+            <section class="admin-section">
+                <h2>Room Label Editor</h2>
+                <div class="editor-grid">
+                    <div class="form-group">
+                        <label>Select Node:</label>
+                        <select id="nodeSelect" class="form-control"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Academic Label:</label>
+                        <input type="text" id="academicLabel" class="form-control" placeholder="e.g., Chemical Lab 1">
+                    </div>
+                    <div class="form-group">
+                        <label>Event Label:</label>
+                        <input type="text" id="eventLabel" class="form-control" placeholder="e.g., Coding Contest Room">
+                    </div>
+                    <button id="updateLabelBtn" class="btn-primary">Update Labels</button>
+                </div>
+            </section>
+
+            <!-- Event Configuration -->
+            <section class="admin-section">
+                <h2>Event Venue Mapping</h2>
+                <div id="eventMappings" class="mapping-list"></div>
+                <button id="addMappingBtn" class="btn-secondary">+ Add Event Venue</button>
+            </section>
+
+            <!-- Edge Management -->
+            <section class="admin-section">
+                <h2>Path Management</h2>
+                <div class="edge-controls">
+                    <div class="form-group">
+                        <label>From Node:</label>
+                        <select id="fromNode" class="form-control"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>To Node:</label>
+                        <select id="toNode" class="form-control"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Distance (m):</label>
+                        <input type="number" id="edgeDistance" class="form-control" value="10">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="hasStairs"> Contains Stairs
+                        </label>
+                    </div>
+                    <button id="addEdgeBtn" class="btn-primary">Add Path</button>
+                    <button id="blockPathBtn" class="btn-danger">Block Path</button>
+                    <button id="unblockPathBtn" class="btn-secondary">Unblock Path</button>
+                </div>
+                <div id="edgeList" class="edge-list"></div>
+            </section>
+
+            <!-- Analytics Dashboard -->
+            <section class="admin-section">
+                <h2>📊 Usage Analytics</h2>
+                <div id="analyticsDisplay">
+                    <div class="analytics-summary">
+                        <div class="stat-card">
+                            <h3 id="totalNavs">0</h3>
+                            <p>Total Navigations</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="topDest">-</h3>
+                            <p>Top Destination</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="topMode">-</h3>
+                            <p>Most Used Mode</p>
+                        </div>
+                    </div>
+                    <button id="exportAnalyticsBtn" class="btn-primary">Download Analytics CSV</button>
+                </div>
+            </section>
+
+            <!-- QR Code Generator -->
+            <section class="admin-section">
+                <h2>QR Code Generator</h2>
+                <div class="qr-generator">
+                    <select id="qrNodeSelect" class="form-control"></select>
+                    <button id="generateQRBtn" class="btn-primary">Generate QR Code</button>
+                    <div id="qrDisplay" class="qr-display"></div>
+                    <button id="downloadQRBtn" class="btn-secondary hidden">Download QR</button>
+                </div>
+            </section>
+
+            <!-- Data Management -->
+            <section class="admin-section">
+                <h2>Data Management</h2>
+                <div class="data-controls">
+                    <button id="exportBtn" class="btn-primary">📥 Export Configuration</button>
+                    <button id="importBtn" class="btn-secondary">📤 Import Configuration</button>
+                    <input type="file" id="importFile" accept=".json" class="hidden">
+                    <button id="resetBtn" class="btn-danger">🔄 Reset to Default</button>
+                </div>
+            </section>
+
+            <!-- Preview -->
+            <section class="admin-section">
+                <h2>Building Graph Preview</h2>
+                <div id="graphPreview" class="graph-preview">
+                    <pre id="graphData"></pre>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="js/admin.js"></script>
+</body>
+</html>

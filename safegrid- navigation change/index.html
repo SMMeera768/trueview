@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a73e8">
+    <title>SAFEGRID - Campus Navigation</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Onboarding Overlay -->
+    <div id="onboarding" class="onboarding-overlay">
+        <div class="onboarding-content">
+            <div class="onboarding-step" data-step="1">
+                <div class="onboarding-icon">👋</div>
+                <h2>Welcome to SAFEGRID!</h2>
+                <p>Your smart campus navigation assistant</p>
+                <button class="btn-onboarding" onclick="nextStep()">Get Started</button>
+            </div>
+            <div class="onboarding-step hidden" data-step="2">
+                <div class="onboarding-icon">📍</div>
+                <h2>Set Your Location</h2>
+                <p>Scan a QR code or enter your location manually to begin</p>
+                <button class="btn-onboarding" onclick="nextStep()">Next</button>
+            </div>
+            <div class="onboarding-step hidden" data-step="3">
+                <div class="onboarding-icon">🔍</div>
+                <h2>Search Destination</h2>
+                <p>Type any room, lab, or facility name to find it</p>
+                <button class="btn-onboarding" onclick="nextStep()">Next</button>
+            </div>
+            <div class="onboarding-step hidden" data-step="4">
+                <div class="onboarding-icon">🧭</div>
+                <h2>Choose Your Mode</h2>
+                <p>Normal, Wheelchair, or Emergency navigation</p>
+                <button class="btn-onboarding" onclick="nextStep()">Next</button>
+            </div>
+            <div class="onboarding-step hidden" data-step="5">
+                <div class="onboarding-icon">✨</div>
+                <h2>You're All Set!</h2>
+                <p>Start navigating your campus with confidence</p>
+                <button class="btn-onboarding" onclick="finishOnboarding()">Start Navigating</button>
+            </div>
+            <div class="onboarding-dots">
+                <span class="dot active" data-dot="1"></span>
+                <span class="dot" data-dot="2"></span>
+                <span class="dot" data-dot="3"></span>
+                <span class="dot" data-dot="4"></span>
+                <span class="dot" data-dot="5"></span>
+            </div>
+            <button class="btn-skip" onclick="finishOnboarding()">Skip Tutorial</button>
+        </div>
+    </div>
+
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🛡️ SAFEGRID</h1>
+                <span class="subtitle">KPR Institute Navigation</span>
+                <div id="offlineBadge" class="offline-badge hidden">📡 Offline Mode</div>
+            </div>
+        </header>
+
+        <!-- Install PWA Prompt -->
+        <div id="installPrompt" class="install-prompt hidden">
+            <p>📱 Install SAFEGRID for offline navigation</p>
+            <button id="installBtn" class="btn-primary">Install App</button>
+            <button id="dismissInstall" class="btn-secondary">Later</button>
+        </div>
+
+        <!-- Navigation Modes -->
+        <section class="mode-panel">
+            <h3>Navigation Mode</h3>
+            <div class="mode-buttons">
+                <button class="mode-btn active" data-mode="normal">🚶 Normal</button>
+                <button class="mode-btn" data-mode="wheelchair">♿ Wheelchair</button>
+                <button class="mode-btn" data-mode="emergency">🚨 Emergency</button>
+            </div>
+            <div class="event-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="fiestaToggle">
+                    <span class="slider"></span>
+                </label>
+                <span class="toggle-label">🎪 Fiesta Event Mode</span>
+            </div>
+            <div class="event-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="arToggle">
+                    <span class="slider"></span>
+                </label>
+                <span class="toggle-label">📱 AR Guidance Mode</span>
+            </div>
+            <div class="event-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="voiceToggle">
+                    <span class="slider"></span>
+                </label>
+                <span class="toggle-label">🔊 Voice Guidance</span>
+            </div>
+        </section>
+
+        <!-- QR Scanner -->
+        <section class="scanner-section">
+            <button id="scanBtn" class="btn-scan">📷 Scan QR to Set Location</button>
+            <button id="manualBtn" class="btn-scan" style="background: #34a853; margin-top: 8px;">⌨️ Enter Location Manually</button>
+            <div id="scannerContainer" class="scanner-container hidden">
+                <video id="qrVideo" autoplay playsinline></video>
+                <div class="scanner-overlay">
+                    <div class="scan-frame"></div>
+                </div>
+                <button id="closeScanBtn" class="btn-close">✕ Close</button>
+            </div>
+            <div id="currentLocation" class="current-location hidden">
+                📍 Current: <span id="locationName">Not Set</span>
+            </div>
+        </section>
+
+        <!-- Search & Destination -->
+        <section class="search-section">
+            <h3>Find Your Destination</h3>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search rooms, labs, exits...">
+            <div id="searchResults" class="search-results hidden"></div>
+            <button id="navigateBtn" class="btn-navigate hidden">🧭 Start Navigation</button>
+        </section>
+
+        <!-- Navigation Display -->
+        <section id="navigationPanel" class="navigation-panel hidden">
+            <div class="nav-header">
+                <h3>Navigation Active</h3>
+                <button id="stopNavBtn" class="btn-stop">✕ Stop</button>
+            </div>
+            
+            <!-- Visual Map View -->
+            <div class="map-view" id="mapView">
+                <svg id="buildingMap" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Building outline -->
+                    <rect x="10" y="10" width="80" height="80" fill="#f0f0f0" stroke="#333" stroke-width="0.5"/>
+                    <!-- Route will be drawn here dynamically -->
+                    <g id="routePath"></g>
+                    <!-- Nodes will be drawn here -->
+                    <g id="mapNodes"></g>
+                    <!-- Current location marker -->
+                    <circle id="currentMarker" r="2" fill="#1a73e8" class="pulse-marker"/>
+                    <!-- Destination marker -->
+                    <circle id="destMarker" r="2" fill="#ea4335"/>
+                </svg>
+                <div class="map-legend">
+                    <span><span class="legend-dot" style="background: #1a73e8"></span> You Are Here</span>
+                    <span><span class="legend-dot" style="background: #ea4335"></span> Destination</span>
+                    <span><span class="legend-line"></span> Route</span>
+                </div>
+            </div>
+            
+            <div class="nav-display">
+                <div class="direction-arrow" id="directionArrow">↑</div>
+                <div class="instruction" id="instruction">Loading route...</div>
+                <div class="distance" id="distance">Calculating...</div>
+                <div class="progress" id="progress">Step 1 of 1</div>
+            </div>
+            <div class="route-steps" id="routeSteps"></div>
+        </section>
+
+        <!-- AR Navigation View -->
+        <div id="arView" class="ar-view hidden">
+            <video id="arVideo" autoplay playsinline></video>
+            <div class="ar-overlay">
+                <div class="ar-arrow" id="arArrow">↑</div>
+                <div class="ar-info">
+                    <div class="ar-instruction" id="arInstruction">Loading...</div>
+                    <div class="ar-distance" id="arDistance">0m</div>
+                    <div class="ar-progress" id="arProgress">Step 1/1</div>
+                </div>
+            </div>
+            <button id="exitArBtn" class="btn-exit-ar">✕ Exit AR</button>
+        </div>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions">
+            <h3>Quick Access</h3>
+            <div class="action-grid">
+                <button class="action-btn" data-dest="entrance">🚪 Main Entrance</button>
+                <button class="action-btn" data-dest="seminar1">🎤 Seminar Hall</button>
+                <button class="action-btn" data-dest="exit">🚨 Nearest Exit</button>
+                <button class="action-btn" data-dest="toilet">🚻 Restroom</button>
+            </div>
+        </section>
+
+        <!-- Guided Tours -->
+        <section class="tours-section">
+            <h3>🎓 Guided Tours</h3>
+            <div class="tour-grid" id="tourGrid">
+                <button class="tour-btn" data-tour="freshers">🎓 Freshers Orientation</button>
+                <button class="tour-btn" data-tour="labs">🔬 Lab Tour</button>
+                <button class="tour-btn" data-tour="facilities">🏫 Facilities Tour</button>
+            </div>
+        </section>
+
+        <!-- Admin Link -->
+        <footer class="footer">
+            <a href="admin.html" class="admin-link">⚙️ Admin Panel</a>
+            <p class="version">v1.0.0 | Rapid Deploy Framework</p>
+        </footer>
+    </div>
+
+    <!-- Load jsQR library before modules -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script type="module" src="js/app.js"></script>
+    <script>
+        let currentStep = 1;
+        
+        function nextStep() {
+            document.querySelector(`[data-step="${currentStep}"]`).classList.add('hidden');
+            document.querySelector(`[data-dot="${currentStep}"]`).classList.remove('active');
+            currentStep++;
+            document.querySelector(`[data-step="${currentStep}"]`).classList.remove('hidden');
+            document.querySelector(`[data-dot="${currentStep}"]`).classList.add('active');
+        }
+        
+        function finishOnboarding() {
+            document.getElementById('onboarding').classList.add('hidden');
+            localStorage.setItem('safegrid_onboarded', 'true');
+        }
+        
+        // Check if user has seen onboarding
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('safegrid_onboarded')) {
+                document.getElementById('onboarding').classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

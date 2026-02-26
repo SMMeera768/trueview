@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAFEGRID System Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1a73e8;
+            border-bottom: 3px solid #1a73e8;
+            padding-bottom: 10px;
+        }
+        .test-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #ccc;
+            background: #f8f9fa;
+        }
+        .test-item.pass {
+            border-left-color: #34a853;
+            background: #e6f4ea;
+        }
+        .test-item.fail {
+            border-left-color: #ea4335;
+            background: #fce8e6;
+        }
+        .test-item.pending {
+            border-left-color: #fbbc04;
+            background: #fef7e0;
+        }
+        button {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #1557b0;
+        }
+        .status {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .pass .status { color: #34a853; }
+        .fail .status { color: #ea4335; }
+        .pending .status { color: #fbbc04; }
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🛡️ SAFEGRID System Test</h1>
+        <p>This page tests all core components of the SAFEGRID system.</p>
+        
+        <button onclick="runAllTests()">▶️ Run All Tests</button>
+        <button onclick="location.href='index.html'">🏠 Go to Main App</button>
+        <button onclick="location.href='admin.html'">⚙️ Go to Admin Panel</button>
+        
+        <div id="testResults"></div>
+    </div>
+
+    <script type="module">
+        import { BuildingGraph } from './js/graph.js';
+
+        window.runAllTests = async function() {
+            const results = document.getElementById('testResults');
+            results.innerHTML = '<h2>Running Tests...</h2>';
+            
+            const tests = [];
+
+            // Test 1: Load Building Data
+            tests.push(await testLoadBuilding());
+            
+            // Test 2: Graph Structure
+            tests.push(await testGraphStructure());
+            
+            // Test 3: Search Functionality
+            tests.push(await testSearch());
+            
+            // Test 4: Routing Algorithm
+            tests.push(await testRouting());
+            
+            // Test 5: Navigation Modes
+            tests.push(await testNavigationModes());
+            
+            // Test 6: Event Mode
+            tests.push(await testEventMode());
+            
+            // Test 7: LocalStorage
+            tests.push(await testLocalStorage());
+            
+            // Test 8: Service Worker
+            tests.push(await testServiceWorker());
+            
+            // Display results
+            displayResults(tests);
+        };
+
+        async function testLoadBuilding() {
+            try {
+                const graph = new BuildingGraph();
+                const loaded = await graph.loadBuilding();
+                return {
+                    name: 'Load Building Data',
+                    status: loaded ? 'pass' : 'fail',
+                    message: loaded ? 'Building data loaded successfully' : 'Failed to load building data',
+                    details: `Nodes: ${graph.getAllNodes().length}, Edges: ${graph.edges.length}`
+                };
+            } catch (error) {
+                return {
+                    name: 'Load Building Data',
+                    status: 'fail',
+                    message: 'Error loading building data',
+                    details: error.message
+                };
+            }
+        }
+
+        async function testGraphStructure() {
+            try {
+                const graph = new BuildingGraph();
+                await graph.loadBuilding();
+                
+                const nodes = graph.getAllNodes();
+                const edges = graph.edges;
+                const exits = graph.getExits();
+                
+                const hasNodes = nodes.length > 0;
+                const hasEdges = edges.length > 0;
+                const hasExits = exits.length > 0;
+                
+                const pass = hasNodes && hasEdges && hasExits;
+                
+                return {
+                    name: 'Graph Structure',
+                    status: pass ? 'pass' : 'fail',
+                    message: pass ? 'Graph structure is valid' : 'Graph structure is invalid',
+                    details: `Nodes: ${nodes.length}, Edges: ${edges.length}, Exits: ${exits.length}`
+                };
+            } catch (error) {
+                return {
+                    name: 'Graph Structure',
+                    status: 'fail',
+                    message: 'Error checking graph structure',
+                    details: error.message
+                };
+            }
+        }
+
+        async function testSearch() {
+            try {
+                const graph = new BuildingGraph();
+                await graph.loadBuilding();
+                
+                const results = graph.searchNodes('seminar', false);
+                const pass = results.length > 0;
+                
+                return {
+                    name: 'Search Functionality',
+                    status: pass ? 'pass' : 'fail',
+                    message: pass ? 'Search working correctly' : 'Search not working',
+                    details: `Found ${results.length} results for "seminar"`
+                };
+            } catch (error) {
+                return {
+                    name: 'Search Functionality',
+                    status: 'fail',
+                    message: 'Error testing search',
+                    details: error.message
+                };
+            }
+        }
+
+        async function testRouting() {
+            try {
+                const graph = new BuildingGraph();
+                await graph.loadBuilding();
+                
+                const route = graph.findPath('entrance', 'seminar1', 'normal');
+                const pass = route !== null && route.path.length > 0;
+                
+                return {
+                    name: 'Routing Algorithm (Dijkstra)',
+                    status: pass ? 'pass' : 'fail',
+                    message: pass ? 'Routing algorithm working' : 'Routing failed',
+                    details: pass ? `Path length: ${route.path.length} nodes, Distance: ${route.distance}m` : 'No route found'
+                };
+            } catch (error) {
+                return {
+                    name: 'Routing Algorithm (Dijkstra)',
+                    status: 'fail',
+                    message: 'Error testing routing',
+                    details: error.message
+                };
+            }
+        }
+
+        async function testNavigationModes() {
+            try {
+                const graph = new BuildingGraph();
+                await graph.loadBuilding();
+                
+                const normalRoute = graph.findPath('entrance', 'bio_lab1', 'normal');
+                const wheelchairRoute = graph.findPath('entrance', 'bio_lab1', 'wheelchair');
+                const emergencyRoute = graph.findPath('entrance', 'exit_ne', 'emergency');
+                
+                const pass = normalRoute && wheelchairRoute && emergencyRoute;
+                
+                return {
+                    name: 'Navigation Modes',
+                    status: pass ? 'pass' : 'fail',
+                    message: pass ? 'All navigation modes working' : 'Some modes failed',
+                    details: `Normal: ${normalRoute ? '✓' : '✗'}, Wheelchair: ${wheelchairRoute ? '✓' : '✗'}, Emergency: ${emergencyRoute ? '✓' : '✗'}`
+                };
+            } catch (error) {
+                return {
+                    name: 'Navigation Modes',
+                    status: 'fail',
+                    message: 'Error testing navigation modes',
+                    details: error.message
+                };
+            }
+        }
+
+        async function testEventMode() {
+            try {
+                const graph = new BuildingGraph();
+                await graph.loadBuilding();
+                
+                const academicLabel = graph.getNodeLabel('seminar1', false);
+                const eventLabel = graph.getNodeLabel('seminar1', true);
+                
+                const pass = academicLabel !== eventLabel && eventLabel.length > 0;
+                
+                return {
+                    name: 'Event Mode',
+                    status: pass ? 'pass' : 'fail',
+                    message: pass ? 'Event mode labels working' : 'Event mode not working',
+                    details: `Academic: "${academicLabel}", Event: "${eventLabel}"`
+                };
+            } catch (error) {
+                return {
+                    name: 'Event Mode',
+                    status: 'fail',
+                    message: 'Error testing event mode',
+                    details: error.message
+                };
+            }
+        }
+
+        async function testLocalStorage() {
+            try {
+                const testKey = 'safegrid_test';
+                const testValue = { test: true };
+                
+                localStorage.setItem(testKey, JSON.stringify(testValue));
+                const retrieved = JSON.parse(localStorage.getItem(testKey));
+                localStorage.removeItem(testKey);
+                
+                const pass = retrieved.test === true;
+                
+                return {
+                    name: 'LocalStorage',
+                    status: pass ? 'pass' : 'fail',
+                    message: pass ? 'LocalStorage working' : 'LocalStorage not available',
+                    details: 'Data persistence available'
+                };
+            } catch (error) {
+                return {
+                    name: 'LocalStorage',
+                    status: 'fail',
+                    message: 'LocalStorage not available',
+                    details: error.message
+                };
+            }
+        }
+
+        async function testServiceWorker() {
+            try {
+                if ('serviceWorker' in navigator) {
+                    return {
+                        name: 'Service Worker Support',
+                        status: 'pass',
+                        message: 'Service Worker API available',
+                        details: 'PWA offline capability supported'
+                    };
+                } else {
+                    return {
+                        name: 'Service Worker Support',
+                        status: 'fail',
+                        message: 'Service Worker not supported',
+                        details: 'Browser does not support PWA features'
+                    };
+                }
+            } catch (error) {
+                return {
+                    name: 'Service Worker Support',
+                    status: 'fail',
+                    message: 'Error checking Service Worker',
+                    details: error.message
+                };
+            }
+        }
+
+        function displayResults(tests) {
+            const results = document.getElementById('testResults');
+            
+            const passed = tests.filter(t => t.status === 'pass').length;
+            const failed = tests.filter(t => t.status === 'fail').length;
+            const total = tests.length;
+            
+            let html = `
+                <h2>Test Results</h2>
+                <p><strong>Passed:</strong> ${passed}/${total} | <strong>Failed:</strong> ${failed}/${total}</p>
+            `;
+            
+            tests.forEach(test => {
+                html += `
+                    <div class="test-item ${test.status}">
+                        <div>
+                            <span class="status">${test.status === 'pass' ? '✓ PASS' : '✗ FAIL'}</span>
+                            <strong>${test.name}</strong>
+                        </div>
+                        <div>${test.message}</div>
+                        <pre>${test.details}</pre>
+                    </div>
+                `;
+            });
+            
+            if (passed === total) {
+                html += `
+                    <div style="background: #e6f4ea; padding: 20px; border-radius: 8px; margin-top: 20px; text-align: center;">
+                        <h3 style="color: #34a853; margin: 0;">🎉 All Tests Passed!</h3>
+                        <p>SAFEGRID is ready for deployment.</p>
+                        <button onclick="location.href='index.html'">Launch Application →</button>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div style="background: #fce8e6; padding: 20px; border-radius: 8px; margin-top: 20px; text-align: center;">
+                        <h3 style="color: #ea4335; margin: 0;">⚠️ Some Tests Failed</h3>
+                        <p>Please check the errors above and fix them before deployment.</p>
+                    </div>
+                `;
+            }
+            
+            results.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

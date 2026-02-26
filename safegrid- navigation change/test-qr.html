@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAFEGRID QR Test Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        select, button {
+            padding: 12px 24px;
+            font-size: 16px;
+            margin: 10px;
+        }
+        #qrcode {
+            margin: 30px auto;
+            display: inline-block;
+        }
+        .instructions {
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h1>🛡️ SAFEGRID QR Code Generator</h1>
+    
+    <div class="instructions">
+        <h3>📱 How to Test:</h3>
+        <ol>
+            <li>Select a location below</li>
+            <li>Click "Generate QR Code"</li>
+            <li>Open SAFEGRID on your mobile (HTTPS required)</li>
+            <li>Click "Scan QR to Set Location"</li>
+            <li>Point camera at the QR code on this screen</li>
+        </ol>
+    </div>
+
+    <select id="locationSelect">
+        <option value="entrance">Main Entrance</option>
+        <option value="seminar1">Seminar Hall 1</option>
+        <option value="seminar2">Seminar Hall 2</option>
+        <option value="chemical_lab1">Chemical Lab 1</option>
+        <option value="bio_lab1">Bio Medical Lab-1</option>
+        <option value="bio_lab2">Bio Medical Lab-2</option>
+        <option value="corridor1">Main Corridor</option>
+        <option value="corridor2">Lab Corridor</option>
+        <option value="boys_toilet">Boys Restroom</option>
+        <option value="girls_toilet">Girls Restroom</option>
+        <option value="exit_ne">North East Exit</option>
+        <option value="exit_sw">South West Exit</option>
+        <option value="stairs1">Staircase 1</option>
+        <option value="stairs2">Staircase 2</option>
+    </select>
+
+    <button onclick="generateQR()">Generate QR Code</button>
+    <button onclick="clearQR()">Clear</button>
+
+    <div id="qrcode"></div>
+    <p id="label"></p>
+
+    <script>
+        let qrcode = null;
+
+        function generateQR() {
+            const select = document.getElementById('locationSelect');
+            const nodeId = select.value;
+            const label = select.options[select.selectedIndex].text;
+            
+            clearQR();
+            
+            qrcode = new QRCode(document.getElementById('qrcode'), {
+                text: `SAFEGRID:${nodeId}`,
+                width: 300,
+                height: 300,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            document.getElementById('label').textContent = `QR Code for: ${label} (${nodeId})`;
+        }
+
+        function clearQR() {
+            document.getElementById('qrcode').innerHTML = '';
+            document.getElementById('label').textContent = '';
+        }
+
+        // Generate default QR on load
+        window.onload = () => generateQR();
+    </script>
+</body>
+</html>
